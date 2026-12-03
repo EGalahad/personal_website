@@ -12,6 +12,7 @@ import gaussFusionVideo from '@/assets/images/projects/gauss_fusion.mp4';
 import audioReactiveVideo from '@/assets/images/projects/audio_reactive_controls.mp4';
 import rumbaVideo from '@/assets/images/extra/rumba.mp4';
 import generalHoiVideo from '@/assets/images/blog/general-hoi.mp4';
+import mimicLiteVideo from '@/assets/images/projects/mimiclite-agile-demo.mp4';
 
 const hero = {
   displayName: 'Haoyang Weng 「翁颢洋」',
@@ -96,36 +97,28 @@ const publications = [
   //     },
   //   ]
   // },
-  // {
-  //   title: 'HDMI: Learning Interactive Humanoid Whole-Body Control from Human Videos',
-  //   authors: '<strong><u>Haoyang Weng</u></strong>, Yitang Li, Nikhil Sobanbabu, Zihan Wang, Zhengyi Luo, Tairan He, Deva Ramanan, Guanya Shi',
-  //   summary:
-  //     'Robot-object co-tracking enables acquiring whole-body interactive skills from videos.',
-  //   image: hdmiVideo,
-  //   badges: ['Humanoids', 'Learning from Demonstrations', 'Reinforcement Learning'],
-  //   links: [
-  //     {
-  //       label: 'ArXiv',
-  //       href: 'http://arxiv.org/abs/2509.16757'
-  //     },
-  //     {
-  //       label: 'Twitter',
-  //       href: 'https://x.com/ElijahGalahad/status/1970187645948174842'
-  //     },
-  //     {
-  //       label: 'Website',
-  //       href: 'https://hdmi-humanoid.github.io/'
-  //     },
-  //     {
-  //       label: 'Video',
-  //       href: 'https://www.youtube.com/watch?v=-BDmzuvm778'
-  //     },
-  //     {
-  //       label: 'Code',
-  //       href: 'https://github.com/LeCAR-Lab/HDMI'
-  //     },
-  //   ]
-  // },
+  {
+    title: 'HDMI: Learning Interactive Humanoid Whole-Body Control from Human Videos',
+    authors: '<strong><u>Haoyang Weng</u></strong>, Yitang Li, Nikhil Sobanbabu, Zihan Wang, Zhengyi Luo, Tairan He, Deva Ramanan, Guanya Shi',
+    summary:
+      'Robot-object co-tracking enables acquiring diverse whole-body interactive humanoid skills directly from human videos.',
+    image: hdmiVideo,
+    badges: ['Humanoids', 'Learning from Demonstrations', 'Reinforcement Learning'],
+    links: [
+      {
+        label: 'Website',
+        href: 'https://hdmi-humanoid.github.io/'
+      },
+      {
+        label: 'ArXiv',
+        href: 'https://arxiv.org/abs/2509.16757'
+      },
+      {
+        label: 'Twitter',
+        href: 'https://x.com/ElijahGalahad/status/1970187645948174842'
+      }
+    ]
+  },
   {
     title: 'FACET: Force-Adaptive Control via Impedance Reference Tracking for Legged Robots',
     authors: 'Botian Xu*, <strong><u>Haoyang Weng</u></strong>*, Qingzhou Lu*, Yang Gao, Huazhe Xu',
@@ -196,6 +189,19 @@ const publications = [
 
 const projects = [
   {
+    title: 'MimicLite: Efficient & Effective General Humanoid Motion Tracking',
+    summary:
+      'System-level optimization enables training deployable general humanoid motion trackers in 3 hours on 8 RTX 4090 GPUs, supporting low-latency Pico teleoperation and dynamic agility.',
+    image: mimicLiteVideo,
+    badges: ['Humanoid Tracking', 'Sim2Real', 'System Optimization', 'Open Source'],
+    links: [
+      {
+        label: 'Code',
+        href: 'https://github.com/EGalahad/mimic-lite'
+      }
+    ]
+  },
+  {
     title: 'VLA-Scratch',
     summary:
       'A flow VLA from scratch, with system-level and optimization-level acceleration techniques.',
@@ -205,6 +211,14 @@ const projects = [
       {
         label: 'Code',
         href: 'https://github.com/EGalahad/vla-scratch'
+      },
+      {
+        label: 'Twitter (co-training)',
+        href: 'https://x.com/ElijahGalahad/status/2007091648619217301'
+      },
+      {
+        label: 'Twitter (infra)',
+        href: 'https://x.com/ElijahGalahad/status/2013644966854357173'
       }
     ]
   },
@@ -390,7 +404,7 @@ const extracurricular = [
         <v-divider class="section-divider" />
       </v-col>
       <v-col cols="12" v-for="item in projects" :key="item.title">
-        <v-row tag="a" :href="entryDestination(item, 'Code')" target="_blank" rel="noopener noreferrer" class="entry entry-clickable" align="start">
+        <v-row class="entry entry-clickable publication-entry" align="start">
           <v-col cols="12" sm="4" class="entry-media">
             <v-sheet class="entry-frame" elevation="0">
               <LazyVideo
@@ -414,10 +428,13 @@ const extracurricular = [
             </v-sheet>
           </v-col>
           <v-col cols="12" sm="8" class="entry-body">
-            <h3 class="entry-title"><span>{{ item.title }}</span><span class="entry-arrow" aria-hidden="true">→</span></h3>
+            <h3 class="entry-title"><a :href="entryDestination(item, 'Code')" class="publication-main-link" target="_blank" rel="noopener noreferrer">{{ item.title }}</a><span class="entry-arrow" aria-hidden="true">→</span></h3>
             <p class="entry-summary">{{ item.summary }}</p>
             <div class="entry-tags">
               <span v-for="badge in item.badges" :key="badge" class="tag">{{ badge }}</span>
+            </div>
+            <div v-if="item.links?.filter((link) => link.label !== 'Code').length" class="entry-links publication-links">
+              <a v-for="link in item.links.filter((link) => link.label !== 'Code')" :key="link.href" :href="link.href" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
             </div>
           </v-col>
         </v-row>
