@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="319.80125pt" height="235.080859pt" viewBox="0 0 319.80125 235.080859" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-18T12:32:06.702904</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 235.080859 
+L 319.80125 235.080859 
+L 319.80125 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 13.26125 190.5 
+L 309.72125 190.5 
+L 309.72125 10.08 
+L 13.26125 10.08 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 13.26125 190.5 
+L 13.26125 10.08 
+" clip-path="url(#p5e14c09779)" style="fill: none; stroke: #e8eaed; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f6368" x="13.26125" y="201.597656" transform="rotate(-0 13.26125 201.597656)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 108.893508 190.5 
+L 108.893508 10.08 
+" clip-path="url(#p5e14c09779)" style="fill: none; stroke: #e8eaed; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f6368" x="108.893508" y="201.597656" transform="rotate(-0 108.893508 201.597656)">200</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 204.525766 190.5 
+L 204.525766 10.08 
+" clip-path="url(#p5e14c09779)" style="fill: none; stroke: #e8eaed; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f6368" x="204.525766" y="201.597656" transform="rotate(-0 204.525766 201.597656)">400</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 300.158024 190.5 
+L 300.158024 10.08 
+" clip-path="url(#p5e14c09779)" style="fill: none; stroke: #e8eaed; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f6368" x="300.158024" y="201.597656" transform="rotate(-0 300.158024 201.597656)">600</text>
+     </g>
+    </g>
+    <g id="text_5">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f6368" x="161.49125" y="222.358281" transform="rotate(-0 161.49125 222.358281)">Tokens per chunk</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="patch_3">
+    <path d="M 13.26125 38.889 
+L 253.049574 38.889 
+L 253.049574 51.111 
+L 13.26125 51.111 
+z
+" clip-path="url(#p5e14c09779)" style="fill: #bdc1c6"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 13.26125 97.089 
+L 61.077379 97.089 
+L 61.077379 109.311 
+L 13.26125 109.311 
+z
+" clip-path="url(#p5e14c09779)" style="fill: #8b989b"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 13.26125 155.289 
+L 15.652056 155.289 
+L 15.652056 167.511 
+L 13.26125 167.511 
+z
+" clip-path="url(#p5e14c09779)" style="fill: #1a73e8"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202124" x="13.26125" y="30.717422" transform="rotate(-0 13.26125 30.717422)">Decimal text · synthetic</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202124" x="258.978774" y="47.597656" transform="rotate(-0 258.978774 47.597656)">501.5</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202124" x="13.26125" y="88.917422" transform="rotate(-0 13.26125 88.917422)">One token per scalar</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202124" x="67.006579" y="105.797656" transform="rotate(-0 67.006579 105.797656)">100</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #202124" x="13.26125" y="147.117422" transform="rotate(-0 13.26125 147.117422)">ORA FSQ · fixed length</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a73e8" x="21.581256" y="163.997656" transform="rotate(-0 21.581256 163.997656)">5</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p5e14c09779">
+   <rect x="13.26125" y="10.08" width="296.46" height="180.42"/>
+  </clipPath>
+ </defs>
+</svg>

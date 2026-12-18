@@ -1,0 +1,286 @@
+{
+  "checked_on": "2026-12-18",
+  "ora_source": "https://ora-omni.github.io/",
+  "ora_source_bundle": "https://ora-omni.github.io/assets/index-LXHTihcz.js",
+  "ora_control": {
+    "control_hz": 30,
+    "steps_per_chunk": 5,
+    "dimensions_per_step": 20,
+    "fixed_tokens_per_chunk": 5,
+    "codebook_size": 4096,
+    "action_chunk_median_ms": 58.6,
+    "reasoning_turn_median_ms": 78.8,
+    "timing_setup": "BF16 TensorRT, DFlash2, batch-1 deployment benchmark",
+    "caveat": "Chunk duration does not equal complete observation-to-correction latency. The model predicts one chunk ahead."
+  },
+  "ora_tabletop_protocol": "75 tasks, 20 fixed seeds per task, reached and held through episode end, before vs after 200 Dr. GRPO updates on 104 simulation tasks",
+  "ora_tabletop_families": [
+    [
+      "Manipulation controls",
+      30,
+      70,
+      2
+    ],
+    [
+      "RoboDojo puzzles",
+      6.666666666666667,
+      48.333333333333336,
+      9
+    ],
+    [
+      "Measurement & allocation",
+      32.5,
+      48.5,
+      10
+    ],
+    [
+      "Composition & sequences",
+      14,
+      44.5,
+      10
+    ],
+    [
+      "Relational construction",
+      8,
+      39,
+      10
+    ],
+    [
+      "Arithmetic",
+      7,
+      29.5,
+      10
+    ],
+    [
+      "Classification & ordering",
+      3,
+      36.5,
+      10
+    ],
+    [
+      "Spatial transforms",
+      2,
+      16,
+      10
+    ],
+    [
+      "Board games",
+      0,
+      0,
+      4
+    ]
+  ],
+  "fast_rua_source": "https://arxiv.org/html/2612.06021v3",
+  "fast_rua_sft": {
+    "trajectories": 2793,
+    "task_settings": 306,
+    "decision_steps": 33932
+  },
+  "fast_rua_heldout_robolab": {
+    "base_with_harness": 20.0,
+    "sft": 42.1,
+    "sft_plus_libero_rl": 50.8,
+    "caveat": "Paired zero-shot RoboLab results reported in Fast-RUA. Not directly comparable with ORA's tasks."
+  },
+  "text_token_measurement": {
+    "type": "synthetic_serialization_measurement",
+    "model": "Qwen/Qwen3.5-9B",
+    "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "samples": 100,
+    "shape": [
+      5,
+      20
+    ],
+    "serialization": "compact nested arrays, two fixed decimal places, no special tokens",
+    "formula": "a[k,h,d] = 0.8 * sin(0.13*k + 0.37*d + 0.03*h)",
+    "min": 501,
+    "mean": 501.48,
+    "max": 502,
+    "counts": [
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      501,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      502,
+      501,
+      501,
+      501
+    ],
+    "first_serialized_sample": "[[0.00,0.29,0.54,0.72,0.80,0.77,0.64,0.42,0.14,-0.15,-0.42,-0.64,-0.77,-0.80,-0.71,-0.54,-0.28,0.01,0.29,0.54],[0.02,0.31,0.56,0.73,0.80,0.76,0.62,0.40,0.12,-0.17,-0.44,-0.65,-0.78,-0.79,-0.70,-0.52,-0.26,0.03,0.32,0.56],[0.05,0.33,0.57,0.74,0.80,0.75,0.61,0.38,0.10,-0.20,-0.46,-0.67,-0.78,-0.79,-0.69,-0.50,-0.24,0.05,0.34,0.58],[0.07,0.36,0.59,0.75,0.80,0.75,0.59,0.36,0.07,-0.22,-0.48,-0.68,-0.79,-0.79,-0.68,-0.48,-0.22,0.08,0.36,0.59],[0.10,0.38,0.61,0.75,0.80,0.74,0.57,0.33,0.05,-0.24,-0.50,-0.69,-0.79,-0.78,-0.67,-0.46,-0.19,0.10,0.38,0.61]]",
+    "limitation": "Synthetic normalized values, not robot rollouts or a codec reconstruction comparison."
+  },
+  "pear_reasoning": {
+    "source": "https://arxiv.org/html/2611.18562v2#S4.SS6",
+    "thinking_tokens_per_round": {
+      "low": 860,
+      "xhigh": 3230
+    },
+    "libero_success": {
+      "low": 21.9,
+      "xhigh": 74.4
+    },
+    "caveat": "Same LIBERO-only checkpoint, BF16. Low effort mean of two runs. Reasoning length is not a spatial-computation fraction."
+  },
+  "fast_rua_harness": {
+    "source": "https://arxiv.org/html/2612.06021v3#S4.SS3",
+    "benchmark": "RoboLab-120",
+    "base_original_interface": 5.4,
+    "base_with_harness": 20.0,
+    "caveat": "Full perception-and-control harness, not an isolated perception-tool ablation. Original-interface baseline cited from PEAR."
+  },
+  "hitch_ablation": {
+    "source": "https://arxiv.org/html/2611.08039v1",
+    "simple_base_tasks": 51.1,
+    "simple_without_perception": 2.8,
+    "teacher_heft_harness": 97.9,
+    "teacher_no_palm_orientation": 18.8,
+    "teacher_no_torso_pitch_yaw": 67.1,
+    "caveat": "Perception results are VLM task success on SIMPLE with reasoning disabled and no task-specific trajectories. Execution-interface results are teacher success, a different experiment and denominator."
+  },
+  "pear_first_hand_cot": {
+    
+    "download": null,
+    "kind": "independent inference using formal public checkpoint",
+    "revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "scope": "complete task0 rollout, nine rounds",
+    "turn000_thinking_tokens": 2744,
+    "turn000_generated_tokens": 2803,
+    "turn001_thinking_tokens": 429,
+    "token_definition": "Token IDs before </think>, marker excluded. Whole thinking prefix, not spatial category count.",
+    "model_input": "measured state and RGB history only",
+    "audit_only": "simulator reward, outcome, native actions",
+    "runtime_difference": "upstream vLLM casts FP32 vision tensors to BF16; local generation limits differ from official engine",
+    "limitations": "512x512 images, model assumes 480x480 and FOV90. These are not measured geometry.",
+    "terminal_result": {
+      "success": true,
+      "done": true,
+      "turns": 9,
+      "native_steps": 113,
+      "generated_tokens": 9507,
+      "criterion": "LIBERO automated placement criterion; no additional release or model confirmation, no terminal RGB"
+    },
+    "additional_task": {
+      "turns": 8,
+      "native_steps": 121,
+      "generated_tokens": 7366,
+      "success": true,
+      "criterion": "LIBERO automatic criterion, no extra release or terminal RGB"
+    }
+  },
+  "pear_spatial_collection": {
+    
+    
+    "task_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "trial_id": 0,
+    "turns": 87,
+    "successes": 8,
+    "per_turn_token_cap_task_ids": [
+      4,
+      8
+    ],
+    "note": "Independent local-budget collection, not paper benchmark reproduction. All runs retained. Rerendered video pixels differ from raw input PNGs; state replay agrees."
+  }
+}

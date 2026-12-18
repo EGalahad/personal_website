@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="noindex,nofollow" name="robots"/>
+<meta content="#ffffff" name="theme-color"/>
+<meta content="比较 ORA 与 RUA 的四个设计选择，探索工具辅助连续控制、两阶段动作表示与四阶段数据管线。" name="description"/>
+<title>机器人智能的接口与边界 · Haoyang Weng</title>
+<link href="article.css" rel="stylesheet"/>
+</head>
+<body id="top">
+<a class="skip" href="#essay-start">跳到正文</a>
+<div aria-hidden="true" class="progress"></div>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="/">Haoyang Weng</a>
+<nav aria-label="网站导航" class="site-nav"><a class="home-link" href="/">主页</a><a class="current" href="/#blog">博客</a><a class="record-link" href="#tools">证据摘录 ↗</a></nav>
+</div></header>
+<main class="page">
+<header class="hero">
+<div class="breadcrumb"><a href="/#blog">博客</a><span>›</span><span>机器人智能的接口与边界</span></div>
+<div class="article-date"><time datetime="2026-12-18">2026 年 12 月 18 日</time><span class="edition">研究笔记 · 中文初稿</span></div>
+<h1>机器人智能的接口与边界</h1>
+<p class="deck">两种范式都很有潜力。我想比较工具、动作接口、动作表示和数据来源，再把合适的选择组合起来。</p>
+<div class="author-row"><img alt="" height="36" src="assets/portrait.jpeg" width="36"/><span>作者 Haoyang Weng</span><span class="read-time">约 6 分钟</span></div>
+</header>
+<aside aria-label="文章目录" class="mobile-contents"><nav aria-label="文章章节"><a href="#design-choices">四个问题</a><a href="#tools">工具</a><a href="#waypoints">动作接口</a><a href="#tokens">动作表示</a><a href="#data">数据与管线</a></nav></aside>
+<div class="essay-layout">
+<article aria-label="文章正文" class="essay" id="essay-start">
+<p class="opening">看到 ORA 和 RUA，我觉得两种范式都很有潜力。我想弄清它们为什么做出不同选择，以及这些选择能否组合成一个更好的模型。</p>
+<p>我最初关心四个问题。工具是否必要？动作该输出多细？怎样表示这些动作？为什么一边主要用人类 demo，另一边主要用 teacher rollout？<sup><a href="#ref-ora">[1]</a><a href="#ref-rua">[2]</a><a href="#ref-pear">[3]</a><a href="#ref-hitch">[4]</a></sup></p>
+<div class="design-overview" id="design-choices">
+<p class="table-scroll-hint">左右滑动查看完整对照</p>
+<div aria-label="四个设计问题与拟采用的选择" class="table-wrap" role="region" tabindex="0"><table class="design-table"><thead><tr><th>问题</th><th>ORA</th><th>RUA 的取舍</th><th>我的选择／待验证</th></tr></thead><tbody>
+<tr><td><a href="#tools">工具</a></td><td>目前没有外部工具调用</td><td>Fast-RUA、HITCH 用感知接口；PEAR 不用专用感知工具</td><td>按需感知，也把复杂计算交给程序</td></tr>
+<tr><td><a href="#waypoints">动作接口</a></td><td>短时间连续 chunk</td><td>稀疏目标，由底层展开运动</td><td>以连续 chunk 为统一输出，保留及时纠错的机会</td></tr>
+<tr><td><a href="#tokens">动作表示</a></td><td>全局压缩 FSQ</td><td>通常用文本数值或代码参数</td><td>预训练兼容多本体，部署时适配专用动作码</td></tr>
+<tr><td><a href="#data">数据来源</a></td><td>遥操打底，仿真后训练</td><td>Teacher 轨迹或直接仿真 RL</td><td>多源预训练 → 本体生成数据 → 真机适配 → RL</td></tr>
+</tbody></table></div></div>
+<section aria-labelledby="tools-title" id="tools">
+<div class="section-heading"><h2 id="tools-title">1. Perception 与 Computation，分别解决什么？</h2></div>
+<p><strong>Perception 是按需获取传感量。</strong>目标已经在图里，也可以点选像素，向深度相机查询 depth，再配合标定得到三维位置。这样能减少仅凭 RGB 估深度、多视角对应与三角测量的负担。</p>
+<p><strong>Computation 是用已有信息计算。</strong>坐标变换、算术与几何运算可以交给 Python。两种工具都重要，也都可以给连续动作模型提供输入。</p>
+<p>我用 PEAR 公开权重采到的 CoT 中，模型会假设视场角、估计像素尺度，再换算位移。下面这句就出自原始记录。</p>
+<blockquote class="claim">“So full 480 px = 52.4 cm, 0.109 cm/px. OK.”<sup><a href="#tools">[原文]</a></sup></blockquote>
+<p class="note">实际输入为 512×512，480 与 90° FOV 都是模型假设。ORA 的算术、空间变换在 RL 后分别为 29.5%、16.0%，也提示计算辅助值得测试，但尚不能证明加工具就能改善。<sup><a href="#ref-ora">[1]</a><a href="#ref-cot">[6]</a></sup></p>
+<details class="supporting-evidence"><summary>展开 CoT、ORA 分项图与工具消融</summary><div><p>先看两类辅助工具。<strong>计算工具</strong>处理已有信息，例如算术、几何运算。<strong>感知工具</strong>让模型取得当前上下文里缺少的信息，例如查询三维位置或请求新的视角。运动执行接口，我们留到下一节。</p><p>PEAR 的 CoT 里，究竟有多少工作是在估计空间？我用正式公开权重，在 LIBERO 中跑了一段闭环交互，保存每轮 RGB、状态、完整 thinking、动作与执行记录。任务是拿起盘子与小烤碗之间的黑碗，再放到盘子上。下面直接看原文。<sup><a href="#ref-cot">[6]</a></sup></p><div class="trace-card" id="pear-cot">
+<div class="trace-head">本次真实生成 · PEAR / LIBERO Spatial task 0 · turn 000–001</div>
+<div class="trace-step"><span class="trace-location">Turn 000 · <a href="#tools">原始 CoT L30</a></span><blockquote>“<mark>Left in image = +y. Down in image = +x.</mark>”</blockquote><p>先把固定相机里的左右、上下，对应到机器人的运动轴。模型随后又切换到腕部视角，反复确认方向。</p></div>
+<div class="trace-step"><span class="trace-location">Turn 000 · <a href="#tools">L60</a>、<a href="#tools">L64</a> 与 <a href="#tools">L66</a> 的计算摘录</span><blockquote>“<mark>Assuming a typical FOV of 90°</mark> …”<br/>“So full 480 px = 52.4 cm, 0.109 cm/px. OK.”<br/>“So target above the bowl: x ≈ 44.9 + (240-120)/480*52.4 …”</blockquote><p>把当前 z 当作相机到桌面的距离，假设视场角，估计像素尺度，再算出目标 x≈58.0、y≈21.3 cm。但图像实际是 512×512，480 是模型误判，90° 也没有观测依据。</p></div>
+<div class="trace-step"><span class="trace-location">Turn 001 · 新图像与实测状态进入上下文后 · <a href="#tools">L5</a></span><blockquote>“So <mark>+y ≈ 40*0.11 ≈ 4.4 cm; +x ≈ 20*0.11 ≈ 2.2 cm.</mark>”</blockquote><p>模型重新估计目标的像素偏移，继续用上一轮的尺度换算。这轮输出 x +2、y +4 cm，准备进一步对齐。</p></div>
+<div class="trace-source">第一轮有 2,744 个 thinking token，完整输出为 2,803 token。计数以 <code>&lt;/think&gt;</code> 为界，不含该标记，也没有把全部 thinking 归为空间推理。</div>
+</div><p class="note">整项任务共 9 轮、113 个原生步、9,507 个生成 token，满足 LIBERO 放置判据。这里没有估计工具能省下多少 token，也没有据单次成功推算准确率。</p><p>这段 CoT 的成本不只是乘除法。模型还在猜目标像素、判断视角、选择尺度。<strong>测量工具若能返回标定后的目标位置，可以减少这些猜测；计算工具则能可靠完成坐标变换和位移计算。</strong> 选哪个目标、何时抓取和怎样处理接触，仍要靠决策。</p><details class="trace-details"><summary>查看输入图像、实际动作与复现设置</summary><div>
+<div class="trace-views"><figure><img alt="第一轮腕部相机输入，512×512" loading="lazy" src="assets/pear-wrist-before.png" width="512" height="512"/><figcaption>第一轮输入 · 腕部相机</figcaption></figure><figure><img alt="执行第一轮动作后下一轮的腕部相机输入，512×512" loading="lazy" src="assets/pear-wrist-after.png" width="512" height="512"/><figcaption>执行后 · 下一轮输入</figcaption></figure></div>
+<p class="note">第一轮最终动作 JSON 为 Δx=+12、Δy=+20 cm，和 CoT 末尾写的 +13、+21 不同。实测 x 从 44.9 到 56.9，y 从 −1.1 到 18.8 cm，控制器执行 18 个原生步后报告 reached。这里表示到达该次运动目标，reward 仍为 0、done=false，不能当作任务成功。 整项任务在第九轮才满足 LIBERO 放置判据，末次为 z −16 cm、夹爪保持命令，未额外松爪，也没有终止后图像或模型自主确认。</p>
+<p class="note">模型每轮只获得 state 与 RGB 历史。reward、outcome 和原生动作仅保存为审计记录，没有额外喂给模型。正文版保留了两视角图像、关键 CoT 摘录，完整原始归档暂不随轻量页面发布。</p>
+<p class="note">使用正式 PEAR checkpoint 65176e4…，上游 vLLM BF16 推理，视觉参数从原始 FP32 转为 BF16，区别于官方优化引擎保留视觉 FP32 的设置。本次生成预算也不同，因此它是新的定性个例。</p>
+<p class="note">第二项任务也已完整保留，8 轮、121 个原生步、7,366 个生成 token 后满足 LIBERO 放置判据。两项均为定性个例，不能估计准确率。第二任务也出现 atan/tan 计算，仍依赖模型自行假设的距离与焦距。</p><p class="note">后续已扩展到 LIBERO-Spatial 全部 10 项任务，每项 trial0，共 87 轮。8 项满足成功判据，Task 4、8 因单轮 token 上限截断，全部保留。前两项逐项生成，后八项同轮批处理，不能把这组本地记录当作论文基准成绩。</p></div></details><p>这个个例展示了可交给工具的具体环节。更大范围上，长推理的成本与收益如何？PEAR 论文在同一 checkpoint 上改变 reasoning effort，得到下面的对照。</p><div aria-label="PEAR 推理长度对照" class="table-wrap" role="region" tabindex="0"><table class="compact-table"><thead><tr><th>PEAR / LIBERO</th><th>Low effort</th><th>Xhigh effort</th></tr></thead><tbody><tr><td>每轮 thinking token</td><td>860</td><td>3,230</td></tr><tr><td>任务成功率</td><td>21.9%</td><td>74.4%</td></tr></tbody></table></div><p class="note">PEAR §4.6，LIBERO-only checkpoint，BF16；low 为两次评测均值。这是推理长度的对照，没有单独统计空间运算。<sup><a href="#ref-pear">[3]</a></sup></p><p>把一部分负担交给工具，会怎样？Fast-RUA 报告，Qwen3.8-27B 在 RoboLab-120 上从原接口的 <strong>5.4%</strong> 提升到完整 harness 下的 <strong>20.0%</strong>。HITCH 也给了更直接的感知消融，base-task 模型在 SIMPLE 上（关闭 reasoning、无任务专属示范）有感知接口时为 <strong>51.1%</strong>，移除后为 <strong>2.8%</strong>。<sup><a href="#ref-rua">[2]</a><a href="#ref-hitch">[4]</a></sup></p><p>再看 ORA。它在桌面推理任务上做完 RL 后，算术为 29.5%，空间变换为 16.0%，棋类仍为 0%。同一套评测里的操控对照为 70%。这些任务要求“想出答案，再动手实现”，是计算工具值得尝试的地方。<sup><a href="#ref-ora">[1]</a></sup></p><figure id="figure-ora"><div class="figure-top"><span class="figure-label">Figure 1</span><span class="figure-title">ORA 还在哪些任务上吃力？</span></div><picture><source media="(max-width: 680px)" srcset="figures/ora-tool-motivation-mobile.svg"/><img alt="ORA 操控对照为30%到70%，算术7%到29.5%，空间变换2%到16%，棋类0%到0%。" class="figure-img" height="450" src="figures/ora-tool-motivation.svg" width="1200"/></picture><figcaption>ORA 公开评测的四个类别，各任务 20 个固定种子，比较 RL 前后。操控对照 2 个任务，算术与空间变换各 10 个，棋类 4 个。它支持寻找短板，尚不能证明加工具就会改善。<sup><a href="#ref-ora">[1]</a></sup></figcaption><details><summary>查看完整九类结果与判断范围</summary><div><div aria-label="ORA 九类桌面推理任务数据" class="table-wrap" role="region" tabindex="0"><table class="metrics"><thead><tr><th>类别</th><th>任务数</th><th>RL 前</th><th>RL 后</th></tr></thead><tbody>
+<tr><td>Manipulation controls</td><td>2</td><td>30.0%</td><td>70.0%</td></tr><tr><td>RoboDojo puzzles</td><td>9</td><td>6.7%</td><td>48.3%</td></tr><tr><td>Measurement &amp; allocation</td><td>10</td><td>32.5%</td><td>48.5%</td></tr><tr><td>Composition &amp; sequences</td><td>10</td><td>14.0%</td><td>44.5%</td></tr><tr><td>Relational construction</td><td>10</td><td>8.0%</td><td>39.0%</td></tr><tr><td>Arithmetic</td><td>10</td><td>7.0%</td><td>29.5%</td></tr><tr><td>Classification &amp; ordering</td><td>10</td><td>3.0%</td><td>36.5%</td></tr><tr><td>Spatial transforms</td><td>10</td><td>2.0%</td><td>16.0%</td></tr><tr><td>Board games</td><td>4</td><td>0.0%</td><td>0.0%</td></tr>
+</tbody></table></div><p class="note">共 75 个桌面推理任务。RL 在 104 个仿真任务上进行 200 次 Dr. GRPO 更新。成功要求到达目标并保持至 episode 结束。这些分数同时受推理、操作、探索和奖励影响。计算工具能帮助算术与搜索，空间变换还可能需要感知与几何工具，具体收益需要同模型消融。</p></div></details></figure><p>如果工具有用，为什么 ORA 不能加？它本来就在学习图像、文字到动作 token 的映射，工具返回值也可以成为输入。只要在数据里建立对齐，浮点数输出并不妨碍它生成压缩动作。</p><p>剩下的问题是时间。在允许停下的状态，查询后再行动即可；接触容易失稳时，则要让底层维持控制，或异步获取结果。工具延迟应该按实际管线测量。</p></div></details>
+<div class="topic-summary"><b>小结</b>感知负责取得可靠观测，计算负责处理已有信息。我的选择是在连续动作流里加入这两类工具，并学习何时调用。</div>
+</section>
+<section aria-labelledby="waypoints-title" id="waypoints">
+<div class="section-heading"><h2 id="waypoints-title">2. Chunk 与 waypoint，差在能力还是效率？</h2></div>
+<p>HITCH 用稀疏目标配合 50 Hz tracker，就能让人形机器人抱箱行走。<sup><a href="#ref-hitch">[4]</a></sup> 关键要看底层能处理什么反馈，以及任务留给纠错的时间。</p>
+<ul class="compact-points">
+<li><strong>自由空间、稳定持物</strong>通常可以用 waypoint。</li>
+<li><strong>允许停下重试的精密对准</strong>可能做得到，只是反复推理更慢。</li>
+<li><strong>动态、亚稳态接触、未知或变化的约束</strong>更需要及时反馈，单靠慢速位置目标容易受限。</li>
+</ul>
+<p>我更倾向用连续 chunk 做统一输出。它也不能自动解决接触问题，仍需足够的观测与交互训练。</p>
+<details class="supporting-evidence"><summary>展开 HITCH 执行消融与延迟口径</summary><div><div aria-label="HITCH 动作接口消融" class="table-wrap" role="region" tabindex="0"><table class="compact-table"><thead><tr><th>HITCH 执行接口</th><th>Teacher 成功率</th></tr></thead><tbody><tr><td>完整接口 + HEFT with harness data</td><td>97.9%</td></tr><tr><td>移除躯干 pitch / yaw</td><td>67.1%</td></tr><tr><td>移除手掌朝向</td><td>18.8%</td></tr></tbody></table></div><p class="note">HITCH Table I 的 teacher 执行实验。与上一节 VLM 的感知消融属于不同实验，分数不应横向比较。<sup><a href="#ref-hitch">[4]</a></sup></p><p class="note">ORA 的五步 chunk 约为 167 ms 执行时长，不等于完整观测到纠错的延迟。未知约束和亚稳态接触需要专门实验，不能仅凭接口名字判定能力。</p></div></details>
+<div class="topic-summary"><b>小结</b>区分“做不到”与“做得慢”。接口的能力边界，必须连同底层控制和反馈延迟一起判断。</div>
+</section>
+<section aria-labelledby="tokens-title" id="tokens">
+<div class="section-heading"><h2 id="tokens-title">3. 连续动作怎样表示，才足够快？</h2></div>
+<p>如果选连续 chunk，就自然遇到编码成本。ORA 五步 × 20 维，共 100 个数，压成五个 token。相同形状的两位小数合成数组，用实际 tokenizer 测得平均 <strong>501.48 token</strong>。<sup><a href="#ref-ora">[1]</a></sup></p>
+<figure id="figure-tokens">
+<div class="figure-top"><span class="figure-label">Figure 2</span><span class="figure-title">同一数组形状，编码开销差多少？</span></div>
+<picture><source media="(max-width: 680px)" srcset="figures/action-tokens-mobile.svg"/><img alt="文本合成样例平均 501.48 token，逐标量一个 token 的参照为 100 token，ORA 固定为 5 token。横轴为线性刻度。" class="figure-img" height="430" src="figures/action-tokens.svg" width="1300"/></picture>
+<figcaption>合成数组文本均值 501.48、逐标量计数参照 100、ORA 固定码长 5。精度与重建误差未对齐，不能直接换算成功率或加速比。</figcaption>
+<details><summary>查看数据与测量方法</summary><div>
+<div aria-label="动作序列编码开销" class="table-wrap" role="region" tabindex="0"><table class="metrics"><thead><tr><th>编码</th><th>token / chunk</th><th>token / 秒</th><th>10 分钟动作 token</th></tr></thead><tbody><tr><td>两位小数文本样例</td><td>501.48</td><td>3,008.88</td><td>1,805,328</td></tr><tr><td>每标量一个 token</td><td>100</td><td>600</td><td>360,000</td></tr><tr><td>ORA FSQ</td><td>5</td><td>30</td><td>18,000</td></tr></tbody></table></div>
+<p class="note">样例为 a[k,h,d] = 0.8 sin(0.13k + 0.37d + 0.03h)，k = 0…99，h = 0…4，d = 0…19。每个数固定两位小数，使用无空格的嵌套数组，不加特殊 token。测得范围为 501–502。每秒与十分钟计数按持续每秒六个动作 chunk 外推，未计观测和推理。完整结果见 <a href="evidence.json">evidence.json</a>。</p>
+</div></details>
+</figure>
+<p id="transfer">浮点数或逐通道表示容易扩展维度，序列却更长；固定维度的全局 codec 输出短，换动作空间又要适配。我想把选择分到两个阶段，<strong>预训练用浮点数或逐通道 token，目标本体上再切到全局 FSQ</strong>。格式兼容仍不等于跨本体能力，迁移成本需要实测。</p>
+<p>新词表的监督还可以尝试软标签——给物理轨迹加小幅平滑扰动，经冻结 encoder 重编码，得到邻近码字的目标分布。</p>
+<details class="supporting-evidence"><summary>展开软标签定义与表示取舍</summary><div><details><summary>软标签可以怎样定义？</summary><div><div class="equation">q(z | a) = Pr<sub>ε</sub>[Q(E(a + ε)) = z]<small>ε 为小幅平滑扰动，E 为冻结 encoder，Q 为量化器。</small></div><p class="note">可先采样完整轨迹并重编码。非线性 encoder 的推前分布通常不是精确高斯，FSQ 的轴对齐网格也不保证各维独立。多个自回归码字还存在序列相关性。动作限幅、旋转与接触切换附近的扰动，需要单独约束。</p></div></details><p class="note">FAST 包含逐通道 DCT、序列化与 BPE，不能简单等同固定的每通道码长。<sup><a href="#ref-fast">[5]</a></sup> 并行 teacher forcing 也仍有长序列训练成本。软标签不保证少样本收益，需与 one-hot 同条件比较。</p></div></details>
+<div class="topic-summary"><b>小结</b>预训练兼顾数据覆盖，部署兼顾解码成本。能否少样本适配新动作码，是这个方案的研究问题。</div>
+</section>
+<section aria-labelledby="data-title" id="data">
+<div class="section-heading"><h2 id="data-title">4. 数据来源是方法限制，还是当下的选择？</h2></div>
+<p>这个问题独立来自数据上的差异。ORA 约 13,000 小时经验中，96% 是真机遥操；Fast-RUA 用 2,793 条 teacher 轨迹做 SFT。<sup><a href="#ref-ora">[1]</a><a href="#ref-rua">[2]</a></sup> 两条路线能交换数据来源吗？</p>
+<p><strong>连续动作同样可以由仿真生成。</strong>Teacher 可以是快速闭环控制器或策略，上层即使只给稀疏目标，也能记录底层完整动作。高层 VLM 决策慢，并不说明仿真 teacher 只能生成慢动作。</p>
+<p><strong>已有 demo 能否补工具调用，要看日志保存了什么。</strong>若有当时的深度、标定与时间戳，可以重建只读查询；如果演示者依赖模型看不到的信息，或缺少探查、失败恢复分支，就需要相应的交互数据。这个问题同时存在于 ORA 与 RUA。</p>
+<p id="proposal">因此，我想给结合两者的模型采用下面的数据管线。</p>
+<div aria-label="拟议的四阶段数据管线" class="table-wrap" role="region" tabindex="0"><table class="pipeline-table"><thead><tr><th>阶段</th><th>用什么数据</th><th>训练什么</th></tr></thead><tbody>
+<tr><td>通用预训练</td><td>多本体真机／仿真数据</td><td>浮点或逐通道表示，学习共享经验</td></tr>
+<tr><td>目标本体适配</td><td>仿真高频 teacher 轨迹，配对真实工具返回值</td><td>切换全局 FSQ，学习工具结果到动作的映射</td></tr>
+<tr><td>真机适配</td><td>补足仿真未覆盖的真实观测与接触</td><td>校准动力学、画质和执行延迟</td></tr>
+<tr><td>交互式 RL</td><td>自身 rollout、探查和失败恢复</td><td>改进调用时机与动作策略</td></tr>
+</tbody></table></div>
+<p id="bootstrap">仿真特权状态可以辅助纠错与评价，但工具调用和动作必须有部署可得的观测依据。删去 teacher 的隐藏答案，并不自动消除示范中的信息泄露。</p>
+<details class="supporting-evidence"><summary>展开训练收益与 bootstrap 证据</summary><div><figure id="figure-rua">
+<div class="figure-top"><span class="figure-label">Figure 3</span><span class="figure-title">示范之后，交互学习还能改善泛化吗？</span></div>
+<picture><source media="(max-width: 680px)" srcset="figures/fast-rua-transfer-mobile.svg"/><img alt="Fast-RUA 在 held-out RoboLab 上，基座加 harness 为 20%，SFT 后为 42.1%，在 LIBERO 上 RL 后为 50.8%。" class="figure-img" height="430" loading="lazy" src="figures/fast-rua-transfer.svg" width="1200"/></picture>
+<figcaption><strong>论文报告</strong>　Fast-RUA 在 held-out RoboLab 上的成功率。三个阶段分别为基座加 harness、SFT、SFT 后在 LIBERO 上进行 RL。后两项为论文报告的 paired zero-shot 结果。<sup><a href="#ref-rua">[2]</a></sup> 该图讨论同一工作内的训练收益，未与 ORA 的不同任务做排名。</figcaption>
+<details><summary>查看图中数值</summary><div><table class="compact-table"><thead><tr><th>训练阶段</th><th>成功率</th></tr></thead><tbody><tr><td>Base + harness</td><td>20.0%</td></tr><tr><td>+ SFT</td><td>42.1%</td></tr><tr><td>+ LIBERO RL</td><td>50.8%</td></tr></tbody></table></div></details>
+</figure><p>PEAR 在尚未训练 LIBERO-Long 时，靠其他 suite 的训练把该项成功率从 0.4% 提高到 39.0%，展示了课程迁移的作用。<sup><a href="#ref-pear">[3]</a></sup> 特权信息做筛选也可能产生偏差，应在相同可观测历史、不同隐藏状态的配对场景中检查决策。</p></div></details>
+<div class="topic-summary"><b>小结</b>数据来源可以混合，数据中的信息与动作必须可学。四阶段管线是提案，所需真机规模和最终收益仍待验证。</div>
+</section>
+<p class="closing">我想保留 ORA 的连续控制与压缩输出，结合 RUA 的工具使用，再用多源预训练、本体适配和交互学习把它们接起来。下一步是分别测工具收益、动作码迁移成本和数据效率。</p>
+<div class="references" id="references">
+<h2>参考资料与数据口径</h2>
+<ol>
+<li id="ref-ora"><a href="https://ora-omni.github.io/" rel="noopener noreferrer" target="_blank">Ora — Real-Time, Long-Context Robot Intelligence</a><span>动作编码、部署延迟，以及桌面推理任务 RL 前后的完整分类结果。</span></li>
+<li id="ref-rua"><a href="https://arxiv.org/html/2612.06021v3" rel="noopener noreferrer" target="_blank">Fast-RUA — Post-Training a Real-Time Robot-Use Agent</a><span>§4.3 的 harness 对照和 held-out RoboLab 分阶段结果。harness 同时包含感知与控制，不能把全部收益归给单独感知工具。</span></li>
+<li id="ref-pear"><a href="https://arxiv.org/html/2611.18562v2" rel="noopener noreferrer" target="_blank">PEAR — Training Reasoning Models in Simulation to Natively Use Real Robots</a><span>§4.6 的推理长度对照与 §4.3 的迁移结果。正文的 CoT 个例来自本次独立生成，见 [6]。</span></li>
+<li id="ref-hitch"><a href="https://arxiv.org/html/2611.08039v1" rel="noopener noreferrer" target="_blank">HITCH — Teaching a Vision-Language Model to Operate a Humanoid through a Whole-Body Harness</a><span>Table I 的 teacher 执行接口消融，Table II 的感知消融，以及 50 Hz HEFT tracker。两类消融属于不同实验。</span></li>
+<li id="ref-fast"><a href="https://arxiv.org/html/2501.09747" rel="noopener noreferrer" target="_blank">FAST — Efficient Action Tokenization for Vision-Language-Action Models</a><span>§V 的时域 DCT、量化、序列化与 BPE 编码，以及通用动作 tokenizer 的设计。</span></li>
+<li id="ref-cot"><a href="#tools">PEAR 第一手 CoT、动作与仿真记录</a><span>正式公开权重的独立仿真生成。正文精读首个样例，完整记录留在本地归档。</span></li></ol>
+<p class="sources-note">论文结果、合成测算与本次 PEAR 生成分别注明。数据管线、两阶段适配和软标签均为待验证提案。 <a href="evidence.json">数据与口径</a></p>
+</div>
+</article>
+
+<aside aria-label="文章目录" class="toc"><div class="toc-inner"><div class="toc-label">目录</div><nav><a href="#design-choices">四个问题</a><a href="#tools">工具</a><a href="#waypoints">动作接口</a><a href="#tokens">动作表示</a><a href="#data">数据与管线</a></nav><div class="toc-note"><a href="#references">参考资料与数据</a></div></div></aside>
+</div>
+<footer class="article-footer"><a href="/">返回主页 ↗</a><a href="#top">回到开头 ↑</a></footer>
+</main>
+<script>
+const sections = [...document.querySelectorAll('#design-choices,article section[id]')];
+const links = [...document.querySelectorAll('.toc nav a,.mobile-contents nav a')];
+const progress = document.querySelector('.progress');
+let pending = false;
+function update() {
+ const maximum = document.documentElement.scrollHeight - innerHeight;
+ progress.style.width = `${maximum > 0 ? Math.min(100,scrollY/maximum*100) : 0}%`;
+ let active = null;
+ for (const section of sections) if (section.getBoundingClientRect().top <= innerHeight*.4) active=section;
+ for (const link of links) {
+  const selected=!!active && link.hash===`#${active.id}`;
+  link.classList.toggle('active',selected);
+  if(selected) link.setAttribute('aria-current','location');
+  else link.removeAttribute('aria-current');
+ }
+ pending=false;
+}
+addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(update)}},{passive:true});
+addEventListener('resize',update);
+addEventListener('load',update);
+document.addEventListener('toggle',update,true);
+update();
+</script>
+</body></html>
