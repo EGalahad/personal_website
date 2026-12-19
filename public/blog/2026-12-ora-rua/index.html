@@ -86,16 +86,16 @@
 </div></details>
 </figure>
 <p id="transfer">浮点数或逐通道表示容易扩展维度，序列却更长；固定维度的全局 codec 输出短，换动作空间又要适配。我想把选择分到两个阶段，<strong>预训练用浮点数或逐通道 token，目标本体上再切到全局 FSQ</strong>。格式兼容仍不等于跨本体能力，迁移成本需要实测。</p>
-<p>新词表的监督还可以尝试软标签——给物理轨迹加小幅平滑扰动，经冻结 encoder 重编码，得到邻近码字的目标分布。</p>
-<details class="supporting-evidence"><summary>展开软标签定义与表示取舍</summary><div><details><summary>软标签可以怎样定义？</summary><div><div class="equation">q(z | a) = Pr<sub>ε</sub>[Q(E(a + ε)) = z]<small>ε 为小幅平滑扰动，E 为冻结 encoder，Q 为量化器。</small></div><p class="note">可先采样完整轨迹并重编码。非线性 encoder 的推前分布通常不是精确高斯，FSQ 的轴对齐网格也不保证各维独立。多个自回归码字还存在序列相关性。动作限幅、旋转与接触切换附近的扰动，需要单独约束。</p></div></details><p class="note">FAST 包含逐通道 DCT、序列化与 BPE，不能简单等同固定的每通道码长。<sup><a href="#ref-fast">[5]</a></sup> 并行 teacher forcing 也仍有长序列训练成本。软标签不保证少样本收益，需与 one-hot 同条件比较。</p></div></details>
+<p>适配新词表时，我还想试试<strong>用时间平滑的高斯扰动生成软标签</strong>。给动作轨迹加小幅、时间相关的高斯扰动，再经冻结 encoder 和量化器重编码，得到软标签。它能否比 one-hot 更省数据，仍待验证。</p>
+<details class="supporting-evidence"><summary>展开软标签定义与表示取舍</summary><div><details><summary>软标签可以怎样定义？</summary><div><div class="equation">q(z | a) = Pr<sub>ε</sub>[Q(E(a + ε)) = z]<small>ε 为小幅、时间相关的高斯扰动，E 为冻结 encoder，Q 为量化器。</small></div><p class="note">可先采样完整轨迹并重编码。非线性 encoder 的推前分布通常不是精确高斯，FSQ 的轴对齐网格也不保证各维独立。多个自回归码字还存在序列相关性。动作限幅、旋转与接触切换附近的扰动，需要单独约束。</p></div></details><p class="note">FAST 包含逐通道 DCT、序列化与 BPE，不能简单等同固定的每通道码长。<sup><a href="#ref-fast">[5]</a></sup> 并行 teacher forcing 也仍有长序列训练成本。软标签不保证少样本收益，需与 one-hot 同条件比较。</p></div></details>
 <div class="topic-summary"><b>小结</b>预训练兼顾数据覆盖，部署兼顾解码成本。能否少样本适配新动作码，是这个方案的研究问题。</div>
 </section>
 <section aria-labelledby="data-title" id="data">
 <div class="section-heading"><h2 id="data-title">4. 数据来源是方法限制，还是当下的选择？</h2></div>
 <p>这个问题独立来自数据上的差异。ORA 约 13,000 小时经验中，96% 是真机遥操；Fast-RUA 用 2,793 条 teacher 轨迹做 SFT。<sup><a href="#ref-ora">[1]</a><a href="#ref-rua">[2]</a></sup> 两条路线能交换数据来源吗？</p>
 <p><strong>连续动作同样可以由仿真生成。</strong>Teacher 可以是快速闭环控制器或策略，上层即使只给稀疏目标，也能记录底层完整动作。高层 VLM 决策慢，并不说明仿真 teacher 只能生成慢动作。</p>
-<p><strong>已有 demo 能否补工具调用，要看日志保存了什么。</strong>若有当时的深度、标定与时间戳，可以重建只读查询；如果演示者依赖模型看不到的信息，或缺少探查、失败恢复分支，就需要相应的交互数据。这个问题同时存在于 ORA 与 RUA。</p>
-<p id="proposal">因此，我想给结合两者的模型采用下面的数据管线。</p>
+<p><strong>人类 demo 能通过 hindsight relabel 补成工具数据吗？</strong>若日志保留了当时的深度、标定与时间戳，就有机会重建只读查询。但查询目标与调用时机也必须能由当时的观测决定。能回标，不代表模型能学会有效使用。原轨迹没覆盖的探查和失败恢复，也需要补采。</p>
+<p id="proposal">基于这些取舍，我想尝试下面的训练管线，其中的迁移收益与数据效率仍需实验回答。</p>
 <div aria-label="拟议的四阶段数据管线" class="table-wrap" role="region" tabindex="0"><table class="pipeline-table"><thead><tr><th>阶段</th><th>用什么数据</th><th>训练什么</th></tr></thead><tbody>
 <tr><td>通用预训练</td><td>多本体真机／仿真数据</td><td>浮点或逐通道表示，学习共享经验</td></tr>
 <tr><td>目标本体适配</td><td>仿真高频 teacher 轨迹，配对真实工具返回值</td><td>切换全局 FSQ，学习工具结果到动作的映射</td></tr>
@@ -109,9 +109,17 @@
 <figcaption><strong>论文报告</strong>　Fast-RUA 在 held-out RoboLab 上的成功率。三个阶段分别为基座加 harness、SFT、SFT 后在 LIBERO 上进行 RL。后两项为论文报告的 paired zero-shot 结果。<sup><a href="#ref-rua">[2]</a></sup> 该图讨论同一工作内的训练收益，未与 ORA 的不同任务做排名。</figcaption>
 <details><summary>查看图中数值</summary><div><table class="compact-table"><thead><tr><th>训练阶段</th><th>成功率</th></tr></thead><tbody><tr><td>Base + harness</td><td>20.0%</td></tr><tr><td>+ SFT</td><td>42.1%</td></tr><tr><td>+ LIBERO RL</td><td>50.8%</td></tr></tbody></table></div></details>
 </figure><p>PEAR 在尚未训练 LIBERO-Long 时，靠其他 suite 的训练把该项成功率从 0.4% 提高到 39.0%，展示了课程迁移的作用。<sup><a href="#ref-pear">[3]</a></sup> 特权信息做筛选也可能产生偏差，应在相同可观测历史、不同隐藏状态的配对场景中检查决策。</p></div></details>
-<div class="topic-summary"><b>小结</b>数据来源可以混合，数据中的信息与动作必须可学。四阶段管线是提案，所需真机规模和最终收益仍待验证。</div>
+<div class="topic-summary"><b>小结</b>连续动作可以用仿真数据训练。人类 demo 回标工具调用后是否有效，则要检查信息依据，并用闭环实验验证。</div>
 </section>
-<p class="closing">我想保留 ORA 的连续控制与压缩输出，结合 RUA 的工具使用，再用多源预训练、本体适配和交互学习把它们接起来。下一步是分别测工具收益、动作码迁移成本和数据效率。</p>
+<div class="closing" id="outlook">
+<p><strong>有些取舍可以从第一性原理想清楚。</strong>感知工具提供缺少的测量，计算工具承担可编程运算，压缩表示减少高频动作流的解码开销。这让我倾向于把 ORA 的压缩连续动作与 RUA 的工具使用结合起来。</p>
+<p><strong>训练收益则需要实验回答。</strong>接下来，我最想研究三个问题。</p>
+<ul class="compact-points">
+<li><strong>Hindsight relabel 能让人类 demo 成为有效的工具训练数据吗？</strong>只用当时可得的信息补调用与返回值，模型能否学会何时调用，并改善闭环表现？</li>
+<li><strong>浮点数预训练能兼顾泛化与适配效率吗？</strong>先用多本体数据预训练，再切到目标本体的 FSQ，能否改善未见本体上的表现，并用更少的 SFT 数据达到同等成功率？</li>
+<li><strong>平滑高斯扰动能帮助 FSQ 适配吗？</strong>用轨迹扰动重编码得到的软标签，能否比 one-hot 更省数据、更稳，同时保留接触任务需要的精度？</li>
+</ul>
+</div>
 <div class="references" id="references">
 <h2>参考资料与数据口径</h2>
 <ol>

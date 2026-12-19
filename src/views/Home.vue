@@ -286,7 +286,10 @@ const extracurricular = [
   <v-container class="page" tag="main">
     <v-row justify="center">
       <v-col cols="12" class="text-center">
-        <h1 class="page-heading">{{ hero.displayName }}</h1>
+        <h1 class="page-heading">
+          <span class="name-english">Haoyang Weng</span>
+          <span class="name-chinese">「翁颢洋」</span>
+        </h1>
         <v-divider class="heading-divider" />
       </v-col>
     </v-row>
@@ -490,10 +493,19 @@ const extracurricular = [
 }
 
 .page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.3em;
   font-size: clamp(2.6rem, 5vw, 3.4rem);
   font-weight: 400;
   letter-spacing: 0.02em;
   margin: 0 0 16px;
+}
+
+.page-heading > span {
+  white-space: nowrap;
 }
 
 .heading-divider {
@@ -801,7 +813,9 @@ const extracurricular = [
 
 @media (max-width: 600px) {
   .page-heading {
-    font-size: 2.4rem;
+    font-size: clamp(2rem, 8vw, 2.4rem);
+    line-height: 1.15;
+    row-gap: 0.08em;
   }
 
   .entry {
