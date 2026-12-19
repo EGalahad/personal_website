@@ -284,18 +284,17 @@ const extracurricular = [
 
 <template>
   <v-container class="page" tag="main">
-    <v-row justify="center">
-      <v-col cols="12" class="text-center">
+    <section class="profile" aria-label="About Haoyang Weng">
+      <header class="profile-heading">
         <h1 class="page-heading">
           <span class="name-english">Haoyang Weng</span>
-          <span class="name-chinese">「翁颢洋」</span>
+          <span class="name-chinese" lang="zh-CN">翁颢洋</span>
         </h1>
-        <v-divider class="heading-divider" />
-      </v-col>
-    </v-row>
-
-    <v-row class="bio-row" align="start">
-      <v-col cols="12" md="3" class="bio-photo">
+      </header>
+      <div class="bio-text">
+        <p v-for="line in hero.description" :key="line" v-html="line" />
+      </div>
+      <aside class="bio-photo">
         <v-sheet class="portrait-frame" elevation="0">
           <v-img :src="hero.avatar" :alt="`Portrait of ${hero.displayName}`" cover class="portrait" />
         </v-sheet>
@@ -312,24 +311,15 @@ const extracurricular = [
             <i :class="link.icon" aria-hidden="true" />
           </a>
         </nav>
-      </v-col>
-      <v-col cols="12" md="9" class="bio-text">
-        <v-list class="bio-list" density="comfortable">
-          <v-list-item v-for="line in hero.description" :key="line" class="bio-line">
-            <template #title>
-              <span v-html="line" />
-            </template>
-          </v-list-item>
-        </v-list>
-      </v-col>
-    </v-row>
+      </aside>
+    </section>
 
     <v-row id="blog" class="section blog-section">
       <v-col cols="12">
         <h2 class="section-heading">Blog</h2>
         <v-divider class="section-divider" />
       </v-col>
-      <v-col cols="12" v-for="post in blogPosts" :key="post.href">
+      <v-col cols="12" class="entry-item" v-for="post in blogPosts" :key="post.href">
         <v-row class="entry entry-clickable publication-entry" align="start">
           <v-col cols="12" sm="4" class="entry-media">
             <v-sheet class="entry-frame" elevation="0">
@@ -362,7 +352,7 @@ const extracurricular = [
         <h2 class="section-heading">Publications</h2>
         <v-divider class="section-divider" />
       </v-col>
-      <v-col cols="12" v-for="item in publications" :key="item.title">
+      <v-col cols="12" class="entry-item" v-for="item in publications" :key="item.title">
         <v-row class="entry entry-clickable publication-entry" align="start">
           <v-col cols="12" sm="4" class="entry-media">
             <v-sheet class="entry-frame" elevation="0">
@@ -406,7 +396,7 @@ const extracurricular = [
         <h2 class="section-heading">Project Highlights</h2>
         <v-divider class="section-divider" />
       </v-col>
-      <v-col cols="12" v-for="item in projects" :key="item.title">
+      <v-col cols="12" class="entry-item" v-for="item in projects" :key="item.title">
         <v-row class="entry entry-clickable publication-entry" align="start">
           <v-col cols="12" sm="4" class="entry-media">
             <v-sheet class="entry-frame" elevation="0">
@@ -450,7 +440,7 @@ const extracurricular = [
         <h2 class="section-heading">Extracurricular</h2>
         <v-divider class="section-divider" />
       </v-col>
-      <v-col cols="12" v-for="item in extracurricular" :key="item.title">
+      <v-col cols="12" class="entry-item" v-for="item in extracurricular" :key="item.title">
         <v-row tag="a" :href="entryDestination(item, 'Video')" target="_blank" rel="noopener noreferrer" class="entry entry-clickable" align="start">
           <v-col cols="12" sm="4" class="entry-media">
             <v-sheet class="entry-frame" elevation="0">
@@ -487,47 +477,63 @@ const extracurricular = [
 
 <style scoped>
 .page {
-  max-width: 960px;
-  margin: 72px auto 96px;
+  max-width: 920px;
+  margin: 40px auto 64px;
   padding: 0 24px;
+  color: #242424;
+  font-family: 'IBM Plex Sans', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  grid-template-areas: 'heading .' 'body photo';
+  grid-template-rows: auto 1fr;
+  gap: 12px 32px;
+}
+
+.profile-heading {
+  grid-area: heading;
 }
 
 .page-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: center;
-  column-gap: 0.3em;
-  font-size: clamp(2.6rem, 5vw, 3.4rem);
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  margin: 0 0 16px;
+  gap: 0.1em 0.4em;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 0;
 }
 
 .page-heading > span {
   white-space: nowrap;
 }
 
-.heading-divider {
-  width: 160px;
-  margin: 0 auto 24px;
-}
-
-.bio-row {
-  margin-bottom: 36px;
+.name-chinese {
+  color: #777;
+  font-size: 0.75em;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .bio-photo {
+  grid-area: photo;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  align-self: start;
+  gap: 6px;
 }
 
 .portrait-frame {
   width: 100%;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 
 .portrait {
@@ -553,14 +559,14 @@ const extracurricular = [
   color: #1772d0;
   font-size: 1.3rem;
   text-decoration: none;
-  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .social-icons a:hover,
+.social-icons a:active,
 .social-icons a:focus-visible {
   color: #f09228;
   background-color: rgba(23, 114, 208, 0.08);
-  transform: scale(1.2);
 }
 
 .social-icons .ai {
@@ -568,44 +574,50 @@ const extracurricular = [
 }
 
 .bio-text {
-  display: flex;
-  flex-direction: column;
+  grid-area: body;
+  color: #4b4b4b;
+  min-width: 0;
 }
 
-.bio-list {
-  padding: 0;
+.bio-text p {
+  margin: 0;
 }
 
-.bio-line {
-  padding-inline: 0;
+.bio-text p + p {
+  margin-top: 10px;
 }
 
-.bio-line :deep(.v-list-item-title) {
-  color: #1f1f1f;
-  font-size: 1rem;
-  line-height: 1.7;
-  display: block;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: initial;
+.bio-text :deep(strong) {
+  color: #242424;
+  font-weight: 600;
 }
 
 .section {
-  margin-top: 24px;
+  margin-top: 28px;
 }
 
 .section-heading {
-  font-size: 1.75rem;
+  font-size: 1.3rem;
+  line-height: 1.35;
   font-weight: 600;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
 .section-divider {
-  margin-bottom: 16px;
+  margin-bottom: 8px;
+}
+
+.entry-item {
+  padding-block: 0;
 }
 
 .entry {
-  margin-bottom: 6px;
+  margin-block: 0;
+}
+
+.entry > .entry-media,
+.entry > .entry-body {
+  padding-block: 8px;
 }
 
 .publication-entry {
@@ -739,12 +751,13 @@ const extracurricular = [
 .entry-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .entry-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
   font-weight: 600;
   color: #1a1a1a;
 }
@@ -752,15 +765,15 @@ const extracurricular = [
 .entry-authors {
   margin: 0;
   color: #4a4a4a;
-  font-size: 0.7rem;
-  line-height: 1.4;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .entry-summary {
   margin: 0;
   color: #343434;
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.55;
 }
 
 .entry-tags {
@@ -794,36 +807,28 @@ const extracurricular = [
 
 @media (max-width: 960px) {
   .page {
-    margin: 48px auto 72px;
-    padding: 0 16px;
-  }
-
-  .bio-photo {
-    align-items: flex-start;
-  }
-
-  .social-icons {
-    justify-content: flex-start;
-  }
-
-  .heading-divider {
-    margin-bottom: 16px;
+    margin: 32px auto 56px;
+    padding: 0 20px;
   }
 }
 
 @media (max-width: 600px) {
+  .page {
+    margin-top: 24px;
+  }
+
+  .profile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'heading' 'body';
+    gap: 12px;
+  }
+
   .page-heading {
-    font-size: clamp(2rem, 8vw, 2.4rem);
-    line-height: 1.15;
-    row-gap: 0.08em;
+    font-size: clamp(1.5rem, 6.5vw, 1.75rem);
   }
 
-  .entry {
-    margin-bottom: 10px;
-  }
-
-  .entry-divider {
-    margin: 6px 0;
+  .section {
+    margin-top: 24px;
   }
 
   .bio-photo {
